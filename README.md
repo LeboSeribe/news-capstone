@@ -1,107 +1,148 @@
-# Daily News: Django news application (capstone)
+# Daily News: Django news application
 
 Readers follow publishers and journalists. Journalists write articles and
 newsletters. Editors review and approve articles. When an article is
-approved, its subscribers are emailed and the article is posted on X. A
-token-protected REST API exposes the articles to third-party clients.
+approved, its subscribers are emailed and a post is made on X. A
+token-secured REST API gives third-party clients access to the articles.
 
-## Features
-* Custom user with three roles (Reader, Editor, Journalist); each role is
-  put in a group with its own permissions.
-* Publishers with many editors and journalists; independent journalists.
-* Articles (approval workflow), newsletters (curated collections).
-* Editor review queue with access control.
-* **Option 1, Django signals:** `post_save` on `Article` emails subscribers
-  and posts to X once, when an article becomes approved (`news/signals.py`).
-* REST API with DRF token authentication and role-based authorisation.
-* 110 automated tests (`news/tests/`), with mocking for email and X.
-
-## Run it
-```bash
-python -m venv venv
-venv\Scripts\activate          # Windows  (macOS/Linux: source venv/bin/activate)
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py createsuperuser     # optional, for /admin
-python manage.py runserver
-```
-Open http://127.0.0.1:8000/. Emails are printed in the terminal.
-
-Use `/admin/` to create **publishers** and to add journalists/editors to
-them (journalists need to belong to a publisher to write publisher content).
-
-## Run the tests
-```bash
-python manage.py test
-```
-
-## MariaDB
-The project uses SQLite by default. To use MariaDB:
-1. Install MariaDB and create a database: `CREATE DATABASE news_db CHARACTER SET utf8mb4;`
-2. `pip install mysqlclient`
-3. Set environment variables, then migrate:
-```bash
-set USE_MARIADB=1            # PowerShell: $env:USE_MARIADB="1"
-set DB_NAME=news_db
-set DB_USER=your_user
-set DB_PASSWORD=your_password
-set DB_HOST=localhost
-python manage.py migrate
-```
-(macOS/Linux: use `export` instead of `set`.)
-
-## X (Twitter) setup
-Create keys in the X developer portal and set these environment variables
-(never put them in the code):
-`X_CONSUMER_KEY`, `X_CONSUMER_SECRET`, `X_ACCESS_TOKEN`,
-`X_ACCESS_TOKEN_SECRET`. If they are missing the post is skipped and
-everything else still works. Tests mock the X call, so no keys are needed.
-
-## API
-Get a token, then send it in the `Authorization` header.
-
-```
-POST /api/token/   body: {"username": "...", "password": "..."}
-Authorization: Token <your token>
-```
-
-| Method and URL | Who | What |
-|---|---|---|
-| GET `/api/articles/` | any role | approved articles |
-| GET `/api/articles/subscribed/` | reader | approved articles from subscriptions |
-| GET `/api/articles/<id>/` | any role | one article |
-| POST `/api/articles/` | journalist | create article (needs approval) |
-| PUT `/api/articles/<id>/` | editor, own journalist | update |
-| DELETE `/api/articles/<id>/` | editor, own journalist | delete |
-| GET `/api/articles/pending/` | editor | articles waiting for approval |
-| POST `/api/articles/<id>/approve/` | editor | approve |
-| `/api/newsletters/` (+ `<id>/`) | read: all; create: journalist; edit/delete: editor, own journalist | newsletters |
-| GET `/api/publishers/` | any role | publishers |
-| GET `/api/users/me/` | any role | own profile |
-
-Postman: set Authorization type to "API Key" or add a header
-`Authorization: Token <token>`; for POST choose Body, raw, JSON, e.g.
-`{"title": "My scoop", "content": "Text"}`.
+* **Roles:** Reader, Editor and Journalist, each with its own group and
+  permissions.
+* **Approval workflow:** Django `post_save` signal (emails and X post).
+* **REST API:** Django REST Framework with token authentication.
+* **Tests:** 110 unit tests, with mocking for email and X.
+* **Documentation:** Sphinx HTML documentation in `docs/_build/html`.
+* **Container:** a `Dockerfile` to run the app anywhere.
 
 ## Project layout
+
 ```
-news_project/        settings, root URLs
-news/models.py       CustomUser, Publisher, Article, Newsletter
-news/permissions.py  role groups and their permissions
-news/signals.py      post_save receiver for approved articles
-news/services.py     email and X delivery (mocked in tests)
-news/views.py        website views (incl. editor approval)
-news/api/            serializers, role permissions, API views, routes
-news/templates/      HTML pages
-news/tests/          unit tests
-Planning/            planning.md and design_diagrams.drawio (ERD + sequence)
+news_project/   settings and root URLs
+news/           the app: models, views, API, signals, tests, templates
+docs/           Sphinx documentation (generated HTML in docs/_build/html)
+Planning/       planning document and diagrams (ERD, sequence diagram)
+Dockerfile      container definition
+requirements.txt        packages needed to run the app
+requirements-docs.txt   extra packages to rebuild the documentation
 ```
 
-## Design notes
-* Anyone can register and choose a role (convenient for marking). A real
-  site would not let people pick the Editor role.
-* Approved articles are emailed to readers following the article's
-  journalist **or** its publisher (each reader gets at most one email).
-* Editors can review any article; there is no per-publisher restriction.
-* Approving is only possible through the editor view or
-  `POST /api/articles/<id>/approve/`; `PUT` cannot change `approved`.
+## Run it with a virtual environment (venv)
+
+You need Python 3.10 or newer.
+
+```bash
+# 1. Get the code
+git clone https://github.com/LeboSeribe/news-capstone.git
+cd news-capstone
+
+# 2. Create and activate a virtual environment
+python -m venv venv
+venv\Scripts\activate            # Windows
+source venv/bin/activate         # macOS / Linux
+
+# 3. Install the packages
+pip install -r requirements.txt  # use pip3 if pip does not work
+
+# 4. Create the database tables
+python manage.py migrate
+
+# 5. (Optional) create an admin user for /admin
+python manage.py createsuperuser
+
+# 6. Start the server
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ in your browser. Emails (for approved
+articles) are printed in the terminal, so no mail account is needed.
+
+Run the tests with `python manage.py test`.
+
+Use `/admin/` (with your superuser) to create **publishers** and to add
+journalists and editors to them.
+
+## Run it with Docker
+
+You need Docker installed (or an online environment that has it, such as a
+GitHub Codespace).
+
+```bash
+# Build the image (run this in the folder that contains the Dockerfile)
+docker build -t news-app .
+
+# Run it, mapping port 8000 of the container to port 8000 on your computer
+docker run -p 8000:8000 news-app
+```
+
+Open http://localhost:8000/. The container creates the database tables when
+it starts. To create an admin user, open a second terminal and run:
+
+```bash
+docker ps                                  # copy the container ID
+docker exec -it <container-id> python manage.py createsuperuser
+```
+
+The database lives inside the container, so it is empty again when you
+start a new container. To pass settings (see below), add
+`-e NAME=value` or `--env-file .env` to the `docker run` command.
+
+## Configuration and secrets
+
+The app runs with **no secrets** at all. Everything below is optional and is
+read from environment variables. **Never put passwords, keys or tokens in the
+code or commit them to Git.** Keep them in your own environment or in a
+`.env` file, which `.gitignore` excludes from the repository.
+
+| Variable | What it is and how to get it |
+|---|---|
+| `DJANGO_SECRET_KEY` | Django's secret key. Generate one with `python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"` and set it before any real deployment. |
+| `DJANGO_DEBUG` | `1` (default) or `0` for production. |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated host names, needed when `DJANGO_DEBUG=0`. |
+| `X_CONSUMER_KEY`, `X_CONSUMER_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` | Credentials for posting approved articles to X. Create a developer account and app at the X developer portal and copy the keys and tokens. If they are missing, the X post is skipped and everything else still works. |
+| `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL` | Email settings. The default prints emails in the terminal. |
+| `USE_MARIADB`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Use MariaDB instead of SQLite (see below). The database password is your own MariaDB user's password. |
+
+Example `.env` style values (set them in your shell; do not commit them):
+
+```bash
+export X_CONSUMER_KEY=your-key
+export X_CONSUMER_SECRET=your-secret
+export X_ACCESS_TOKEN=your-token
+export X_ACCESS_TOKEN_SECRET=your-token-secret
+```
+
+### MariaDB (optional)
+
+1. Install MariaDB and create a database:
+   `CREATE DATABASE news_db CHARACTER SET utf8mb4;`
+2. `pip install mysqlclient`
+3. Set `USE_MARIADB=1`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `DB_HOST`,
+   then run `python manage.py migrate`.
+
+## Documentation
+
+The generated documentation is stored in the repository. Open
+`docs/_build/html/index.html` in a browser.
+
+To rebuild it:
+
+```bash
+pip install -r requirements-docs.txt
+cd docs
+make html            # on Windows: make.bat html
+```
+
+## REST API
+
+Get a token with `POST /api/token/` (username and password), then send
+`Authorization: Token <token>` with each request. Main endpoints:
+`GET /api/articles/`, `GET /api/articles/subscribed/`,
+`GET|PUT|DELETE /api/articles/<id>/`, `POST /api/articles/`,
+`POST /api/articles/<id>/approve/` (editors only), plus
+`/api/newsletters/`, `/api/publishers/` and `/api/users/me/`.
+See `Planning/planning.md` for the full design.
+
+## Git branches
+
+* `main`: the finished project.
+* `docs`: docstrings and the Sphinx documentation (merged into `main`).
+* `container`: the Dockerfile (merged into `main`).
