@@ -39,3 +39,22 @@ language = 'en'
 
 html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
+
+
+# -- Keep Sphinx away from the database ------------------------------------
+# Autodoc prints the value of class attributes. Printing a Django QuerySet
+# (e.g. ``queryset = Newsletter.objects...``) would run a database query,
+# which fails when the documentation is built on a machine without a
+# database. So querysets are skipped.
+def skip_querysets(app, what, name, obj, skip, options):
+    """Tell autodoc to skip Django QuerySet attributes."""
+    from django.db.models import QuerySet
+
+    if isinstance(obj, QuerySet):
+        return True
+    return skip
+
+
+def setup(app):
+    """Register the autodoc hook."""
+    app.connect("autodoc-skip-member", skip_querysets)
