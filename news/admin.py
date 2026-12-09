@@ -23,17 +23,23 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(Publisher)
 class PublisherAdmin(admin.ModelAdmin):
+    """Manage publishers and choose their editors and journalists."""
+
     list_display = ("name",)
     filter_horizontal = ("editors", "journalists")
 
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
+    """Review articles and filter them by approval or publisher."""
+
     list_display = ("title", "author", "publisher", "approved", "created_at")
     list_filter = ("approved", "publisher")
 
 
 @admin.register(Newsletter)
 class NewsletterAdmin(admin.ModelAdmin):
+    """Manage newsletters and the articles they contain."""
+
     list_display = ("title", "author", "created_at")
     filter_horizontal = ("articles",)
