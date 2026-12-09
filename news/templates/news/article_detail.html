@@ -1,0 +1,25 @@
+{% extends "news/base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ article.title }}
+        {% if not article.approved %}<span class="badge">Pending approval</span>{% endif %}
+    </h1>
+    <p class="meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}for {{ article.publisher.name }}{% else %}(independent){% endif %}
+        &middot; {{ article.created_at|date:"j M Y, H:i" }}
+    </p>
+    <div>{{ article.content|linebreaks }}</div>
+    {% if can_approve %}
+        <form class="inline" method="post"
+              action="{% url 'news:article_approve' article.pk %}">
+            {% csrf_token %}<button type="submit">Approve</button>
+        </form>
+    {% endif %}
+    {% if can_manage %}
+        <a class="button" href="{% url 'news:article_edit' article.pk %}">Edit</a>
+        <a class="button danger" href="{% url 'news:article_delete' article.pk %}">Delete</a>
+    {% endif %}
+</div>
+{% endblock %}

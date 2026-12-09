@@ -1,0 +1,11 @@
+{% extends "news/base.html" %}
+{% block title %}Delete{% endblock %}
+{% block content %}
+<h1>Delete "{{ object }}"?</h1>
+<p>This cannot be undone.</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="danger" type="submit">Yes, delete</button>
+    <a class="button" href="{% url 'news:home' %}">Cancel</a>
+</form>
+{% endblock %}

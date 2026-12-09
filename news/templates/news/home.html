@@ -1,0 +1,10 @@
+{% extends "news/base.html" %}
+{% block title %}Latest articles{% endblock %}
+{% block content %}
+<h1>Latest articles</h1>
+{% for article in articles %}
+    {% include "news/_article_card.html" %}
+{% empty %}
+    <p>There are no approved articles yet.</p>
+{% endfor %}
+{% endblock %}

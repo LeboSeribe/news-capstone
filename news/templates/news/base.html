@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Daily News{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; color: #222;
+               background: #f5f5f2; }
+        header { background: #1f3a5f; color: #fff; padding: 12px 24px;
+                 display: flex; flex-wrap: wrap; gap: 16px;
+                 align-items: center; }
+        header a { color: #fff; text-decoration: none; }
+        .brand { font-size: 1.4em; font-weight: bold; }
+        nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+              flex: 1; }
+        nav form { margin: 0; }
+        main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+        .card { background: #fff; padding: 16px 20px; margin-bottom: 14px;
+                border-radius: 6px; box-shadow: 0 1px 3px #0002; }
+        .meta { color: #666; font-size: 0.9em; }
+        .badge { background: #e0a800; color: #000; padding: 2px 8px;
+                 border-radius: 10px; font-size: 0.8em; }
+        .messages { list-style: none; padding: 0; }
+        .messages li { padding: 10px 14px; margin-bottom: 8px;
+                       border-radius: 4px; background: #dff0d8; }
+        .messages li.error { background: #f2dede; }
+        .messages li.info { background: #d9edf7; }
+        button, .button { background: #1f3a5f; color: #fff; border: 0;
+                          padding: 6px 12px; border-radius: 4px;
+                          cursor: pointer; text-decoration: none;
+                          font-size: 0.95em; }
+        .danger { background: #a94442; }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #ddd;
+                 text-align: left; }
+        input[type=text], input[type=email], input[type=password],
+        textarea, select { width: 100%; padding: 6px; box-sizing: border-box; }
+        .inline { display: inline; }
+    </style>
+</head>
+<body>
+<header>
+    <a class="brand" href="{% url 'news:home' %}">Daily News</a>
+    <nav>
+        <a href="{% url 'news:home' %}">Articles</a>
+        <a href="{% url 'news:newsletter_list' %}">Newsletters</a>
+        {% if user.is_authenticated %}
+            {% if user.role == 'journalist' %}
+                <a href="{% url 'news:my_articles' %}">My articles</a>
+                <a href="{% url 'news:article_create' %}">Write article</a>
+                <a href="{% url 'news:newsletter_create' %}">New newsletter</a>
+            {% elif user.role == 'editor' %}
+                <a href="{% url 'news:review_queue' %}">Review queue</a>
+            {% elif user.role == 'reader' %}
+                <a href="{% url 'news:subscriptions' %}">Subscriptions</a>
+            {% endif %}
+            <span style="margin-left:auto">
+                {{ user.username }} ({{ user.get_role_display }})
+            </span>
+            <form method="post" action="{% url 'news:logout' %}">
+                {% csrf_token %}<button type="submit">Log out</button>
+            </form>
+        {% else %}
+            <a style="margin-left:auto" href="{% url 'news:login' %}">Log in</a>
+            <a href="{% url 'news:register' %}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+<main>
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

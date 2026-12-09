@@ -1,0 +1,11 @@
+<div class="card">
+    <h3><a href="{% url 'news:article_detail' article.pk %}">{{ article.title }}</a>
+        {% if not article.approved %}<span class="badge">Pending approval</span>{% endif %}
+    </h3>
+    <p class="meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}for {{ article.publisher.name }}{% else %}(independent){% endif %}
+        &middot; {{ article.created_at|date:"j M Y" }}
+    </p>
+    <p>{{ article.content|truncatewords:35 }}</p>
+</div>

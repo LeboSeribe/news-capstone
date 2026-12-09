@@ -1,0 +1,26 @@
+{% extends "news/base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Articles waiting for approval</h1>
+{% if articles %}
+<table>
+    <tr><th>Title</th><th>Author</th><th>Publisher</th><th>Actions</th></tr>
+    {% for article in articles %}
+    <tr>
+        <td><a href="{% url 'news:article_detail' article.pk %}">{{ article.title }}</a></td>
+        <td>{{ article.author.username }}</td>
+        <td>{{ article.publisher.name|default:"Independent" }}</td>
+        <td>
+            <form class="inline" method="post"
+                  action="{% url 'news:article_approve' article.pk %}">
+                {% csrf_token %}<button type="submit">Approve</button>
+            </form>
+            <a class="button danger" href="{% url 'news:article_delete' article.pk %}">Reject</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+    <p>Nothing to review. Well done!</p>
+{% endif %}
+{% endblock %}

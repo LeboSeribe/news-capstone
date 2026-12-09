@@ -1,0 +1,31 @@
+{% extends "news/base.html" %}
+{% block title %}Subscriptions{% endblock %}
+{% block content %}
+<h1>Your subscriptions</h1>
+<h2>Publishers</h2>
+{% for publisher in publishers %}
+<div class="card">
+    <strong>{{ publisher.name }}</strong> <span class="meta">{{ publisher.description }}</span>
+    <form class="inline" method="post"
+          action="{% url 'news:toggle_subscription' 'publisher' publisher.pk %}">
+        {% csrf_token %}
+        <button type="submit">
+            {% if publisher.pk in my_publishers %}Unsubscribe{% else %}Subscribe{% endif %}
+        </button>
+    </form>
+</div>
+{% empty %}<p>No publishers yet.</p>{% endfor %}
+<h2>Journalists</h2>
+{% for journalist in journalists %}
+<div class="card">
+    <strong>{{ journalist.username }}</strong>
+    <form class="inline" method="post"
+          action="{% url 'news:toggle_subscription' 'journalist' journalist.pk %}">
+        {% csrf_token %}
+        <button type="submit">
+            {% if journalist.pk in my_journalists %}Unsubscribe{% else %}Subscribe{% endif %}
+        </button>
+    </form>
+</div>
+{% empty %}<p>No journalists yet.</p>{% endfor %}
+{% endblock %}
