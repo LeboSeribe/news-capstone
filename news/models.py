@@ -37,14 +37,17 @@ class CustomUser(AbstractUser):
 
     @property
     def is_reader(self):
+        """bool: True if the user has the reader role."""
         return self.role == self.READER
 
     @property
     def is_editor(self):
+        """bool: True if the user has the editor role."""
         return self.role == self.EDITOR
 
     @property
     def is_journalist(self):
+        """bool: True if the user has the journalist role."""
         return self.role == self.JOURNALIST
 
     def save(self, *args, **kwargs):
