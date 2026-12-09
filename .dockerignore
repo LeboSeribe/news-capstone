@@ -1,0 +1,12 @@
+# Files that must not be copied into the image
+.git
+.gitignore
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+docs/_build/
+Planning/
