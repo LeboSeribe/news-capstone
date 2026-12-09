@@ -144,3 +144,6 @@ Thumbs.db
 
 # NOTE: the generated Sphinx documentation (docs/_build/html) is NOT ignored
 # on purpose, so visitors of the repository can read it.
+
+# Sphinx cache (the HTML in docs/_build/html is kept on purpose)
+docs/_build/doctrees/
