@@ -12,10 +12,13 @@ def create_role_groups(sender, **kwargs):
 
 
 class NewsConfig(AppConfig):
+    """Configuration for the news app."""
+
     default_auto_field = "django.db.models.BigAutoField"
     name = "news"
 
     def ready(self):
+        """Register the signal receivers and create the role groups."""
         from . import signals  # noqa: F401  (registers the receivers)
 
         post_migrate.connect(create_role_groups, sender=self)
